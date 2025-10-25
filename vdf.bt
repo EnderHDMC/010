@@ -1,0 +1,101 @@
+//------------------------------------------------
+//--- 010 Editor v13.0 Binary Template
+//
+//      File: vdf.bt
+//   Authors: EnderHDMC
+//   Version: 0.1.0
+//   Purpose: Mapping of Valve Data Format
+//  Category: Game
+// File Mask: *.vdf
+//  ID Bytes: 28 44 56 07
+//   History: 
+//------------------------------------------------
+
+#include <types.bt>
+
+enum <u8> KV1BinaryNodeType
+{
+  ChildObject = 0,
+  String = 1,
+  Int32 = 2,
+  Float32 = 3,
+  Pointer = 4,
+  WideString = 5,
+  Color = 6,
+  UInt64 = 7,
+  End = 8,
+  ProbablyBinary = 9,
+  Int64 = 10,
+  AlternateEnd = 11,
+};
+
+struct node;
+struct node {
+  KV1BinaryNodeType type;
+
+  switch (type) {
+    case ChildObject:
+      string name;
+      local u8 hasMore = true;
+      while (hasMore) {
+        node child;
+        hasMore = child.type != End;
+      }
+      break;
+
+    case Int32:
+      string name;
+      int32 value;
+      break;
+
+    case String:
+      string name;
+      string value;
+      break;
+
+    case End: break;
+
+    default:
+      PrintF("Unkown node type!");
+      break;
+  }
+};
+
+typedef struct {
+  uint32 appID;
+  if (appID == 0) {
+    return;
+  }
+
+  uint32 size;
+  uint32 infoState;
+  uint32 lastUpdated;
+  uint64 picsToken;
+  u8 sha1[20];
+  uint32 changeNumber;
+  u8 sha1_vdf[20];
+  local u8 hasMore = true;
+  while (hasMore) {
+    node child;
+    hasMore = child.type != End;
+  }
+} app_info <size=size_app_info>;
+
+int size_app_info(app_info &info) {
+  local u64 start = startof(info);
+  local u32 appID = ReadUInt(start);
+  if (appID == 0) return 4;
+  
+  local u32 size = ReadUInt(start + 4);
+  return 8 + size;
+}
+
+uint32 magic;
+uint32 universe;
+
+while (true) {
+  app_info info;
+  if (info.appID == 0) {
+    break;
+  }
+}
